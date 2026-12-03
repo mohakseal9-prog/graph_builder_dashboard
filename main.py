@@ -30,14 +30,15 @@ with st.form("Import Dataset"):
     #dropdown = st.selectbox("Select the type of dataset", ["Kaggle Dataset", "CSV Dataset", "Excel Dataset"])
     if dropdown == "Kaggle Dataset":
         kaggle_link = st.text_input("Enter the kaggle link")
-        is_valid, dataset_name,download_name = input_type.check_kaggle_link(kaggle_link)
-        if is_valid:
-            st.write(f"You have entered the kaggle link: {kaggle_link}")
-            st.write(f"Dataset name: {dataset_name}")
-        elif not is_valid:
-            st.write("Invalid kaggle link entered.")
+        if not kaggle_link.strip():
+            st.write("Please enter a Kaggle link.")
         else:
-            st.write("Please enter a valid kaggle link.")
+            is_valid, dataset_name, download_name = input_type.check_kaggle_link(kaggle_link)
+            if is_valid:
+                st.write(f"You have entered the kaggle link: {kaggle_link}")
+                st.write(f"Dataset name: {dataset_name}")
+            else:
+                st.write("Invalid kaggle link entered.")
     elif dropdown == "CSV Dataset":
         csv_file = st.file_uploader("Upload a CSV file", type=["csv"])
         if csv_file is None:
@@ -50,7 +51,7 @@ with st.form("Import Dataset"):
 
 
 if submitted:
-    if dropdown == "Kaggle Dataset":
+    if dropdown == "Kaggle Dataset" and kaggle_link.strip() and is_valid:
         download_data = kagglehub.dataset_download(download_name)
         csv_files = []
         for root, dirs, files in os.walk(download_data):
