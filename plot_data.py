@@ -145,8 +145,20 @@ def run(df):
         ax.set_xlabel("Value")
         ax.set_title("Distribution of selected Y-axis series (X-axis selection is not used)")
     elif graph["type"] == "Box Plot":
+        box_plot_data = plot_data[:20]
+        sns.swarmplot(
+            data=box_plot_data,
+            x=graph["x"],
+            y="Value",
+            hue="Series",
+            hue_order=graph["y"],
+            palette=palette,
+            dodge=True,
+            alpha=0.5,
+            ax=ax,
+        )
         sns.boxplot(
-            data=plot_data,
+            data=box_plot_data,
             x=graph["x"],
             y="Value",
             hue="Series",
@@ -155,13 +167,26 @@ def run(df):
             ax=ax,
         )
     elif graph["type"] == "Violin Plot":
-        sns.violinplot(
-            data=plot_data,
+        violin_plot_data = plot_data[:20]
+        sns.swarmplot(
+            data=violin_plot_data,
             x=graph["x"],
             y="Value",
             hue="Series",
             hue_order=graph["y"],
             palette=palette,
+            dodge=True,
+            alpha=0.5,
+            ax=ax,
+        )
+        sns.violinplot(
+            data=violin_plot_data,
+            x=graph["x"],
+            y="Value",
+            hue="Series",
+            hue_order=graph["y"],
+            palette=palette,
+            inner="point",
             cut=0,
             ax=ax,
         )
@@ -190,26 +215,31 @@ def run(df):
             )
         ax.legend(title="Series")
     elif graph["type"] == "Pie Chart":
+        seaborn_color = sns.color_palette("Set2", n_colors=10)
         if len(graph["y"]) > 1:
             st.warning("Pie charts show one Y-axis series; using the first selected series.")
+        if len(graph["y"][0]) > 10:
+            st.warning("Pie charts with more than 10 slices may be hard to read so we will only display the first 10.")
         pie_data = selected_data.groupby(graph["x"], sort=False)[graph["y"][0]].sum()
         if (pie_data < 0).any() or pie_data.sum() <= 0:
             plt.close(fig)
             st.warning("Pie charts require non-negative values with a positive total.")
             return
         pie_data = pie_data[pie_data > 0]
+        pie_use_data = pie_data[:10]
         ax.pie(
-            pie_data,
-            labels=pie_data.index.astype(str),
-            colors=(colours * len(pie_data))[: len(pie_data)],
+            pie_use_data,
+            labels=pie_use_data.index.astype(str),
+            colors=seaborn_color,
             autopct="%1.1f%%",
+            explode=[0.05] * len(pie_use_data)
         )
         ax.set_title(f"{graph['y'][0]} by {graph['x']}")
     elif graph["type"] == "Heatmap":
         heatmap_data = selected_data.groupby(
             graph["x"], sort=False, dropna=True
         )[graph["y"]].mean()
-        sns.heatmap(heatmap_data.T, cmap="YlGnBu", ax=ax)
+        sns.heatmap(heatmap_data.T, cmap="YlGnBu", cbar_kws={"label": f"{graph['y']}"}, ax=ax)
         ax.set_xlabel(graph["x"])
         ax.set_ylabel("Y-axis series")
     else:

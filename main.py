@@ -81,3 +81,9 @@ if 'df' in st.session_state:
     choice = st.selectbox("Select Operation", ["Plot Data", "Calculate Statistics", "Data Management"],key="operation_select")
     if choice == "Plot Data":
         plot_data.run(df)
+    elif choice == "Calculate Statistics":
+        st.subheader("Calculate Statistics")
+        st.write("This feature is under development.")
+    elif choice == "Data Management":
+        st.subheader("Data Management")
+        st.write("This feature is under development.")
